@@ -16,11 +16,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases" | ConvertFrom-Json
-          $release = $assets | Where-Object tag_name -eq 'v2.1.0'
+          $release = $assets | Where-Object tag_name -eq 'v3.0.0'
           $file = $release.assets | Where-Object name -eq 'AgentHub-Setup.exe'
           if (!$file) { throw "Asset unavailable" }
           gh api -H "Accept: application/octet-stream" "repos/$env:GITHUB_REPOSITORY/releases/assets/$($file.id)" > setup.exe
-          if ((Get-FileHash setup.exe).Hash -ne '4b4a4b3dfc273deec0d83b8b7cfea98d020a07a9f8e89d5b8bd9f8eead666eea') {throw 'Invalid SHA256'}
+          if ((Get-FileHash setup.exe).Hash -ne '2c9c3854e1dd5599761dad10ddd0f0e92d59dd7be55015d403f1126b64e129ae') {throw 'Invalid SHA256'}
       - name: Testar instalação, interface e serviço local
         shell: pwsh
         run: |
