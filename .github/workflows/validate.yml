@@ -16,11 +16,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases" | ConvertFrom-Json
-          $release = $assets | Where-Object tag_name -eq 'v3.1.0'
+          $release = $assets | Where-Object tag_name -eq 'v3.2.0'
           $file = $release.assets | Where-Object name -eq 'AgentHub-Setup.exe'
           if (!$file) { throw "Asset unavailable" }
           gh api -H "Accept: application/octet-stream" "repos/$env:GITHUB_REPOSITORY/releases/assets/$($file.id)" > setup.exe
-          if ((Get-FileHash setup.exe).Hash -ne '0164e045347a7bc526e1d8ad43142d0a86e7cdfa9274daed5b20d410591dd3f5') {throw 'Invalid SHA256'}
+          if ((Get-FileHash setup.exe).Hash -ne '45aa22e01a810ef6e40e0208835061a870540305ee1f9af9dc2e28b185879c31') {throw 'Invalid SHA256'}
       - name: Testar instalação, interface e serviço local
         shell: pwsh
         run: |
@@ -58,6 +58,10 @@ jobs:
               QTimer.singleShot(150,inspect_editor)
               item_editor(w,load()[0][0])
               assert sizes==[len(Deck().items),1]
+              from desktop.hook import handle
+              for provider in ('Gemini','Antigravity'):
+                  assert w.modes[provider].findData('supervise') >= 0
+                  assert handle(provider,{},['--supervise'])['decision']=='deny' 
               with connection() as c:c.sendall(b'{"query":"stop"}\n')
               p.wait(timeout=8)
           finally:
