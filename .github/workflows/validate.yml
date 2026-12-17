@@ -1,0 +1,51 @@
+name: Validar instalador Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/validate.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - name: Baixar instalador e verificar integridade
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = gh api "repos/$env:GITHUB_REPOSITORY/releases" | ConvertFrom-Json
+          $release = $assets | Where-Object tag_name -eq 'v2.1.0'
+          $file = $release.assets | Where-Object name -eq 'AgentHub-Setup.exe'
+          if (!$file) { throw "Asset unavailable" }
+          gh api -H "Accept: application/octet-stream" "repos/$env:GITHUB_REPOSITORY/releases/assets/$($file.id)" > setup.exe
+          if ((Get-FileHash setup.exe).Hash -ne '4b4a4b3dfc273deec0d83b8b7cfea98d020a07a9f8e89d5b8bd9f8eead666eea') {throw 'Invalid SHA256'}
+      - name: Testar instalação, interface e serviço local
+        shell: pwsh
+        run: |
+          $installer = Start-Process .\setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($installer.ExitCode) {throw 'Install failed'}
+          Set-Location "$env:LOCALAPPDATA\Programs\AgentHub"
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          @'
+          import json, subprocess, time, sys
+          from desktop.ui import QApplication,Window,snapshot
+          from desktop.client import publish,connection
+          p=subprocess.Popen([sys.executable,'-m','desktop.main','--virtual'])
+          try:
+              time.sleep(4)
+              assert p.poll() is None
+              publish("Test","s","Example","RUNNING")
+              assert snapshot()["sessions"][0]["project"]=="Example"
+              app=QApplication([])
+              w=Window()
+              w.show()
+              app.processEvents()
+              assert w.sessions.count()==1
+              with connection() as c:c.sendall(b'{"query":"stop"}\n')
+              p.wait(timeout=8)
+          finally:
+              if p.poll() is None:p.terminate()
+          '@ | .\python.exe -
+          if ($LASTEXITCODE) {throw 'Smoke test failed'}
