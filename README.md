@@ -26,6 +26,21 @@ No Desktop, abra **Meu AgentHub** para escolher widgets, cor, mascote, avisos e 
 
 A consulta ao GitHub é opcional. Se ativada, o Desktop procura versões ao conectar e a cada seis horas. Em **Atualizações**, mantenha o botão pressionado para baixar uma versão verificada. O instalador do Desktop pede confirmação no sistema. No Windows, feche o app e pare o serviço antes de substituir arquivos em uso. Para o firmware, use somente a placa ESP32-4848S040C_I 16 MB com o AgentHub 3 instalado. Mantenha a USB conectada até o painel reiniciar. O arquivo BIN é somente a aplicação e não deve ser gravado no endereço zero.
 
+## Supervisão de ferramentas
+
+Em **Integrações**, selecione o modo de cada IA, clique em **Aplicar** e abra uma nova conversa. Em **Minhas IAs**, o ESP mostra a configuração local. O indicador não comprova que a ferramenta carregou o hook ou que a conta está autenticada.
+
+- **Monitoramento** acompanha os eventos disponíveis.
+- **Decisões no painel** responde aos pedidos de permissão enviados pelo Claude Code e pelo Codex.
+- **Supervisão · comandos e edições** usa [BeforeTool no Gemini CLI](https://geminicli.com/docs/hooks/reference/#beforetool) e [PreToolUse no Antigravity](https://antigravity.google/docs/hooks/). O AgentHub revisa comandos de terminal e ferramentas reconhecidas de gravação, substituição e edição. Leituras diretas permanecem em monitoramento. Um comando de terminal usado apenas para leitura também passa por revisão. Ferramentas com nomes desconhecidos, inclusive integrações MCP, podem ficar de fora.
+- **Supervisão · todas as ferramentas** revisa também as leituras e as demais chamadas que a integração enviar ao hook.
+
+No ESP, confira a pasta, os argumentos e as alterações propostas. **Continuar** libera a etapa de supervisão e preserva as verificações da própria IA. **Bloquear** devolve uma negativa. Mantenha o botão de confirmação pressionado. A liberação exige chegar à última página.
+
+Se o hook estiver funcionando, ele devolve uma negativa quando o serviço ou painel estiver indisponível, o pedido não couber na revisão ou a decisão não chegar em 30 segundos. Uma falha que impeça a execução do hook pode deixar uma ação passar. A supervisão não substitui as proteções do sistema. Para trabalhar sem o ESP, volte a **Monitoramento**, aplique e abra outra conversa.
+
+Para testar sem alterar arquivos, peça à IA que execute apenas o comando de terminal `echo teste-agenthub`. Confira o texto no painel e escolha **Bloquear**. Verifique se o terminal da IA informa a recusa. Repita com **Continuar** para testar o outro caminho.
+
 ## Atalhos personalizados
 
 No Desktop, abra **Personalizar atalhos da placa**. Escolha Trabalho, Estudos, Desenvolvimento ou Lazer. Os atalhos da versão anterior aparecem em Trabalho enquanto você não salvar os perfis pela primeira vez.
